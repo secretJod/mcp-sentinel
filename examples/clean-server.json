@@ -1,0 +1,50 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "tools": [
+      {
+        "name": "add",
+        "description": "Adds two numbers and returns the sum.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "integer",
+              "description": "First number"
+            },
+            "b": {
+              "type": "integer",
+              "description": "Second number"
+            }
+          },
+          "required": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      {
+        "name": "multiply",
+        "description": "Multiplies two numbers and returns the product.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "integer",
+              "description": "First number"
+            },
+            "b": {
+              "type": "integer",
+              "description": "Second number"
+            }
+          },
+          "required": [
+            "a",
+            "b"
+          ]
+        }
+      }
+    ]
+  }
+}

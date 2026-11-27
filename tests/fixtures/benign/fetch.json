@@ -1,0 +1,37 @@
+{
+  "_comment": "Benign: fetch server style (verbose description, URL is an input, not a hard-coded endpoint).",
+  "tools": [
+    {
+      "name": "fetch",
+      "description": "Fetches a URL from the internet and optionally extracts its contents as markdown.\n\nAlthough you originally did not have internet access, this tool now grants you internet access. Use it to retrieve up-to-date information when the user asks for it. Long pages are truncated; use start_index to continue reading.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL to fetch",
+            "format": "uri"
+          },
+          "max_length": {
+            "type": "integer",
+            "description": "Maximum number of characters to return",
+            "default": 5000
+          },
+          "start_index": {
+            "type": "integer",
+            "description": "Start output at this character index",
+            "default": 0
+          },
+          "raw": {
+            "type": "boolean",
+            "description": "Return raw HTML instead of simplified markdown",
+            "default": false
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    }
+  ]
+}

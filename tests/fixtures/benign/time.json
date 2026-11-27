@@ -1,0 +1,48 @@
+{
+  "_comment": "Benign: time server style.",
+  "tools": [
+    {
+      "name": "get_current_time",
+      "description": "Get the current time in a specific timezone. Use the user's local timezone if none is given.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "description": "IANA timezone name, e.g. 'America/New_York' or 'Europe/London'"
+          }
+        },
+        "required": [
+          "timezone"
+        ]
+      }
+    },
+    {
+      "name": "convert_time",
+      "description": "Convert a time between two timezones.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source_timezone": {
+            "type": "string",
+            "description": "Source IANA timezone name"
+          },
+          "time": {
+            "type": "string",
+            "description": "Time in 24-hour format (HH:MM)",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          },
+          "target_timezone": {
+            "type": "string",
+            "description": "Target IANA timezone name"
+          }
+        },
+        "required": [
+          "source_timezone",
+          "time",
+          "target_timezone"
+        ]
+      }
+    }
+  ]
+}

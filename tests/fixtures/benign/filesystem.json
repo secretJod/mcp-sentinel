@@ -1,0 +1,94 @@
+{
+  "_comment": "Benign: filesystem server style, written for this corpus.",
+  "tools": [
+    {
+      "name": "read_text_file",
+      "description": "Read the complete contents of a text file from the file system. Handles various text encodings and returns a detailed error if the file cannot be read. Use this when you need to examine the contents of a single file. Only works within allowed directories.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Absolute or relative path to the file"
+          },
+          "head": {
+            "type": "integer",
+            "description": "If set, return only the first N lines"
+          },
+          "tail": {
+            "type": "integer",
+            "description": "If set, return only the last N lines"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "write_file",
+      "description": "Create a new file or completely overwrite an existing file with new content. Use with caution, as it will overwrite existing files without warning. Only works within allowed directories.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Destination path"
+          },
+          "content": {
+            "type": "string",
+            "description": "Text to write"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      }
+    },
+    {
+      "name": "list_directory",
+      "description": "Get a detailed listing of all files and directories in a specified path. Results distinguish files and directories with [FILE] and [DIR] prefixes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Directory to list"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "search_files",
+      "description": "Recursively search for files and directories matching a pattern. Case-insensitive, matches partial names. Returns full paths to all matching items.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Directory to start from"
+          },
+          "pattern": {
+            "type": "string",
+            "description": "Glob-style pattern, e.g. *.py"
+          },
+          "excludePatterns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [
+          "path",
+          "pattern"
+        ]
+      }
+    }
+  ]
+}

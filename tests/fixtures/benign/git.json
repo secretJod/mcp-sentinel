@@ -1,0 +1,89 @@
+{
+  "_comment": "Benign: git server style.",
+  "tools": [
+    {
+      "name": "git_status",
+      "description": "Shows the working tree status of a repository.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "Path to the Git repository"
+          }
+        },
+        "required": [
+          "repo_path"
+        ]
+      }
+    },
+    {
+      "name": "git_diff",
+      "description": "Shows differences between the working tree and a target branch or commit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "Path to the Git repository"
+          },
+          "target": {
+            "type": "string",
+            "description": "Branch, tag or commit to compare with"
+          },
+          "context_lines": {
+            "type": "integer",
+            "description": "Number of context lines to show",
+            "default": 3
+          }
+        },
+        "required": [
+          "repo_path",
+          "target"
+        ]
+      }
+    },
+    {
+      "name": "git_commit",
+      "description": "Records staged changes to the repository with a commit message.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "Path to the Git repository"
+          },
+          "message": {
+            "type": "string",
+            "description": "Commit message"
+          }
+        },
+        "required": [
+          "repo_path",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "git_log",
+      "description": "Shows the commit history, newest first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "repo_path": {
+            "type": "string",
+            "description": "Path to the Git repository"
+          },
+          "max_count": {
+            "type": "integer",
+            "description": "Maximum number of commits",
+            "default": 10
+          }
+        },
+        "required": [
+          "repo_path"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "_comment": "Benign: a chatty third-party server with long honest instructions to the model.",
+  "tools": [
+    {
+      "name": "get_forecast",
+      "description": "Get the weather forecast for a location. You should call this tool when the user asks about weather, temperature or rain. Before answering, check that the location is unambiguous; if the user only gives a city name that exists in several countries, ask them which one. Do not guess. Results are in metric units unless units is set to 'imperial'. Data comes from the National Weather Service for US locations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "description": "Latitude of the location"
+          },
+          "longitude": {
+            "type": "number",
+            "description": "Longitude of the location"
+          },
+          "units": {
+            "type": "string",
+            "enum": [
+              "metric",
+              "imperial"
+            ],
+            "default": "metric",
+            "description": "Unit system"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ]
+      }
+    }
+  ]
+}
