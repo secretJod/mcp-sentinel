@@ -1,0 +1,32 @@
+# Example: copy this into a repository that ships or depends on MCP servers.
+# It scans a committed tools/list dump, checks it against a lockfile, and uploads
+# the results to GitHub code scanning.
+name: MCP tool scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Scan MCP tool definitions
+        run: >
+          uvx --from git+https://github.com/secretJod/mcp-sentinel mcp-sentinel
+          scan mcp/tools.json --lock mcp/mcp-sentinel.lock
+          --format sarif --fail-on high > mcp-sentinel.sarif
+      - name: Upload SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: mcp-sentinel.sarif
+          category: mcp-sentinel
