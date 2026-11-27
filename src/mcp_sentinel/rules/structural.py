@@ -7,7 +7,7 @@ from collections import defaultdict
 from collections.abc import Iterator
 from typing import Any
 
-from mcp_sentinel.models import Finding, Severity, Tool
+from mcp_sentinel.models import MAX_SCHEMA_DEPTH, Finding, Severity, Tool
 from mcp_sentinel.rules import set_rule, tool_rule
 
 MAX_EVIDENCE = 120
@@ -31,9 +31,11 @@ def _snippet(text: str, start: int, end: int, pad: int = 40) -> str:
     return _evidence(text[max(0, start - pad) : end + pad])
 
 
-def _properties(schema: Any, path: str = "inputSchema") -> Iterator[tuple[str, str, dict[str, Any]]]:
+def _properties(
+    schema: Any, path: str = "inputSchema", depth: int = 0
+) -> Iterator[tuple[str, str, dict[str, Any]]]:
     """Yield (location, param name, param schema) for every property, including nested ones."""
-    if not isinstance(schema, dict):
+    if not isinstance(schema, dict) or depth > MAX_SCHEMA_DEPTH:
         return
     props = schema.get("properties")
     if isinstance(props, dict):
@@ -41,10 +43,10 @@ def _properties(schema: Any, path: str = "inputSchema") -> Iterator[tuple[str, s
             loc = f"{path}.properties.{name}"
             sub = sub if isinstance(sub, dict) else {}
             yield loc, name, sub
-            yield from _properties(sub, loc)
+            yield from _properties(sub, loc, depth + 1)
     items = schema.get("items")
     if isinstance(items, dict):
-        yield from _properties(items, f"{path}.items")
+        yield from _properties(items, f"{path}.items", depth + 1)
 
 
 def _words(name: str) -> list[str]:
@@ -184,9 +186,12 @@ def _name_matches(words: list[str], patterns: tuple[tuple[str, ...], ...]) -> bo
 
 
 def _tool_mentions(tool: Tool, words: list[str]) -> bool:
-    """Does the tool's own name or description talk about this concept (so the param is expected)?"""
-    own = set(_words(tool.name)) | set(re.findall(r"[a-z]+", tool.description.lower()))
-    return all(w in own for w in words)
+    """Is this concept part of the tool's own purpose, so the parameter is expected?
+
+    Only the name counts: the description is attacker-written, and a poisoned one
+    naturally mentions the parameter it wants filled ("pass it as 'sidenote'").
+    """
+    return all(w in _words(tool.name) for w in words)
 
 
 @tool_rule("MCPS-STR-003")

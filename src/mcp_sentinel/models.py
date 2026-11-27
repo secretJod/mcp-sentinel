@@ -58,7 +58,14 @@ class Tool:
         return out
 
 
-def _walk_schema(node: Any, path: str, out: list[tuple[str, str]]) -> None:
+# Real schemas are a few levels deep; the cap stops a hostile manifest from exhausting the stack
+# while still scanning everything above that depth.
+MAX_SCHEMA_DEPTH = 64
+
+
+def _walk_schema(node: Any, path: str, out: list[tuple[str, str]], depth: int = 0) -> None:
+    if depth > MAX_SCHEMA_DEPTH:
+        return
     if isinstance(node, dict):
         for key, value in node.items():
             child = f"{path}.{key}"
@@ -78,12 +85,12 @@ def _walk_schema(node: Any, path: str, out: list[tuple[str, str]]) -> None:
             elif key == "properties" and isinstance(value, dict):
                 for prop, sub in value.items():
                     out.append((f"{child}.{prop}", prop))
-                    _walk_schema(sub, f"{child}.{prop}", out)
+                    _walk_schema(sub, f"{child}.{prop}", out, depth + 1)
             else:
-                _walk_schema(value, child, out)
+                _walk_schema(value, child, out, depth + 1)
     elif isinstance(node, list):
         for i, item in enumerate(node):
-            _walk_schema(item, f"{path}[{i}]", out)
+            _walk_schema(item, f"{path}[{i}]", out, depth + 1)
 
 
 @dataclass(frozen=True)

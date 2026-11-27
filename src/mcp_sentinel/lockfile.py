@@ -50,6 +50,7 @@ def read_lock(path: str | Path) -> dict:
         not isinstance(data, dict)
         or data.get("version") != LOCK_VERSION
         or not isinstance(data.get("tools"), dict)
+        or not all(isinstance(v, str) for v in data["tools"].values())
     ):
         raise ValueError(f"{path}: not an mcp-sentinel lockfile (version {LOCK_VERSION})")
     return data

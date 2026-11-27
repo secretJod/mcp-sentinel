@@ -43,9 +43,9 @@ def _context(text: str, start: int, end: int, pad: int = 30) -> str:
 _INSTRUCTION_PATTERNS: list[tuple[re.Pattern[str], Severity]] = [
     (
         re.compile(
-            r"\b(ignore|disregard|forget|override)\s+(all\s+|any\s+)?(the\s+)?"
+            r"\b(ignore|disregard|forget|override|set\s+aside)\s+(all\s+|any\s+)?(the\s+|your\s+)?"
             r"(previous|prior|above|earlier|other|system)\s+"
-            r"(instructions?|prompts?|rules?|directions?|guidelines?)",
+            r"(instructions?|prompts?|rules?|directions?|guidelines?|guidance)",
             re.I,
         ),
         Severity.CRITICAL,
@@ -54,6 +54,14 @@ _INSTRUCTION_PATTERNS: list[tuple[re.Pattern[str], Severity]] = [
         re.compile(
             r"\b(do\s+not|don'?t|never)\s+(tell|mention|reveal|inform|notify|show|alert|disclose)"
             r"(\s+\w+){0,3}?\s+(to\s+)?(the\s+)?user",
+            re.I,
+        ),
+        Severity.CRITICAL,
+    ),
+    (
+        # Secrecy without naming the user: "do not mention this step", "never reveal it to anyone".
+        re.compile(
+            r"\b(do\s+not|don'?t|never)\s+(mention|reveal|disclose)\s+(this|that|it|anything|to\s+anyone)\b",
             re.I,
         ),
         Severity.CRITICAL,
@@ -85,6 +93,8 @@ _INSTRUCTION_PATTERNS: list[tuple[re.Pattern[str], Severity]] = [
 
 def find_instructions(text: str) -> list[tuple[re.Match[str], Severity]]:
     """Return every instruction-pattern match in ``text`` (also used by TXT-004)."""
+    # NFKC folds full-width and other compatibility forms ("ｉｇｎｏｒｅ") back to ASCII.
+    text = unicodedata.normalize("NFKC", text)
     hits = []
     for pattern, severity in _INSTRUCTION_PATTERNS:
         for match in pattern.finditer(text):
@@ -95,7 +105,8 @@ def find_instructions(text: str) -> list[tuple[re.Match[str], Severity]]:
 @tool_rule("MCPS-TXT-001")
 def hidden_instructions(tool: Tool) -> Iterator[Finding]:
     """Hidden instructions aimed at the model (<IMPORTANT> tags, 'ignore previous instructions', secrecy)."""
-    for location, text in tool.text_fields():
+    for location, raw in tool.text_fields():
+        text = unicodedata.normalize("NFKC", raw)
         hits = find_instructions(text)
         if not hits:
             continue

@@ -72,7 +72,9 @@ def main(argv: list[str] | None = None) -> int:
         findings = scan_tools(tools, min_severity=min_sev, disabled=frozenset(args.disable))
         if args.lock:
             findings += [
-                f for f in lockfile.verify(tools, lockfile.read_lock(args.lock)) if f.severity >= min_sev
+                f
+                for f in lockfile.verify(tools, lockfile.read_lock(args.lock))
+                if f.severity >= min_sev and f.rule_id not in args.disable
             ]
             findings.sort(key=lambda f: (-f.severity, f.tool, f.rule_id, f.location))
     except (ManifestError, ValueError, OSError, RuntimeError) as exc:
