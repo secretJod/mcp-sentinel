@@ -47,7 +47,8 @@ mcp-sentinel scan tools.json --stdio "uvx mcp-server-time"     # both at once
 
 `--stdio COMMAND` is split shell-style and started as a subprocess (stderr is discarded). It
 **runs the server**, so only use it on servers you would run anyway. It sends `initialize`
-and then a single `tools/list`.
+and then `tools/list`, following `nextCursor` until the last page. The whole exchange has a
+30-second timeout; a server that does not answer in time fails the scan (exit 2).
 
 Options for `scan` (this is the whole list, from `cli.py`):
 
@@ -91,8 +92,8 @@ against. Commit the lockfile next to the dump.
 - `text`: one block per finding, then a summary line.
 - `json`: `{"version", "tools_scanned", "findings": [{rule_id, title, severity, tool, location, evidence, remediation}]}`.
 - `sarif`: SARIF 2.1.0. Severity maps to `error` (high, critical), `warning` (medium) or
-  `note` (low, info). Every result points at the first manifest file (or `stdio`); tool and
-  JSON location are in the message text.
+  `note` (low, info). Every result points at the manifest file its tool was loaded from (or
+  `stdio`); tool and JSON location are in the message text.
 
 ## Exit codes
 

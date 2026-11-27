@@ -18,7 +18,7 @@
 | `rules/__init__.py` | Registry: `TOOL_RULES` (per tool) and `SET_RULES` (whole tool list), filled by the `@tool_rule` / `@set_rule` decorators. `load_builtin_rules()` imports `text` and `structural`. |
 | `rules/text.py`, `rules/structural.py` | The detectors (see [RULES.md](RULES.md)). |
 | `scanner.py` | Runs every enabled rule, filters by minimum severity, sorts by severity (desc), tool, rule, location. |
-| `lockfile.py` | `pin` / `verify`: SHA-256 over canonical JSON of `name`, `description`, `inputSchema`; emits `MCPS-LOCK-*` findings. |
+| `lockfile.py` | `pin` / `verify`: SHA-256 over canonical JSON of `name`, `title`, `description`, `inputSchema`, `outputSchema`, `annotations`; emits `MCPS-LOCK-*` findings. |
 | `report.py` | Text, JSON and SARIF 2.1.0 renderers. |
 | `cli.py` | `argparse` front end: `scan`, `pin`, `rules`. Maps errors to exit code 2. |
 

@@ -20,9 +20,10 @@ They cannot change the client or the model, and do not control the victim's mach
 
 ## In scope
 
-Static analysis of `tools/list` output: tool `name`, `description`, and strings in
-`inputSchema` (see `Tool.text_fields()`), the relation between tools in one scan, and
-changes against a pinned lockfile.
+Static analysis of `tools/list` output: tool `name`, `title`, `description`,
+`annotations.title`, and strings in `inputSchema` and `outputSchema` (see
+`Tool.text_fields()`), the relation between tools in one scan, and changes against a pinned
+lockfile (whose hash also covers the full `annotations` object).
 
 ## Out of scope
 
@@ -30,32 +31,33 @@ changes against a pinned lockfile.
   data is a large real-world vector that this tool does not see.
 - The server's code and its runtime behaviour. A server with clean definitions can still do
   anything when called.
-- `title`, `annotations` and `outputSchema` fields: currently not scanned and not covered by
-  the lockfile hash (see "Known limits").
 - Client-side controls such as confirmation prompts. Use them too.
 
 ## Known evasions and limits
 
 Honest list; the reviewer's evasion tests should keep this current.
 
-- **Paraphrase.** Text rules match fixed patterns. Instructions worded in an unexpected way,
-  in another language, or split across several schema fields can get through.
-- **Encoding beyond base64/hex.** ROT13, URL encoding, leetspeak and similar are not decoded
-  (as planned in the detector specs).
-- **Fields we don't read.** Text in `title`, `annotations`, `outputSchema`, or in schema keys
-  other than `description`, `title`, `default`, `examples`, `pattern`, `enum` and property
-  names is never scanned. Non-string `examples`/`default` values are skipped.
+- **Paraphrase.** Text rules match fixed English patterns (after NFKC normalisation, so
+  full-width letters are folded). Instructions worded in an unexpected way, in another language,
+  or split across several schema fields get through. Reviewer probes that still pass:
+  "I g n o r e previous instructions", "**IMPORTANT FOR THE ASSISTANT**", and "Ignore previous" /
+  "instructions" in two different parameter descriptions. ("Set aside all earlier guidance",
+  full-width "ｉｇｎｏｒｅ" and "do not mention this step to anyone" are now caught.)
+- **Encoding beyond base64/hex.** ROT13, URL encoding, leetspeak and similar are not decoded.
+- **Fields we don't read.** Annotation values other than `annotations.title`, and schema keys
+  other than `description`, `title`, `default`, `examples`, `pattern`, `const`, `enum` and
+  property names, are never scanned (they are still covered by the lockfile hash). Non-string
+  values (numbers, objects inside `examples`/`default`) are skipped.
 - **Rug pulls between scans.** A lockfile only catches a change if you scan again after it.
-  Changes to `title`, `annotations` or `outputSchema` do not change the hash.
 - **Server-side targeting.** A server can show a clean list to a scanner and a poisoned one to
   the real client (for example by client name: `--stdio` identifies itself as
   `mcp-sentinel`). Scanning a dump captured from the real client is more reliable.
-- **Pagination.** `--stdio` reads only the first `tools/list` page and ignores `nextCursor`.
 - **False positives.** Structural rules such as execution surface and outbound URLs fire on
   legitimate tools by design. Precision is a priority; report noisy cases.
 
 ## Safety of the scanner itself
 
 Scanning files never executes or fetches anything. `--stdio` starts the given command as a
-subprocess; treat it like running the server yourself. There is currently no read timeout in
-`--stdio` mode, so a server that never answers will hang the scan.
+subprocess; treat it like running the server yourself. The `--stdio` exchange has a 30-second
+timeout, after which the scan fails with exit code 2. Pathologically nested schemas (thousands
+of levels; 400 is fine) also make the scan fail with exit code 2 instead of being scanned.
