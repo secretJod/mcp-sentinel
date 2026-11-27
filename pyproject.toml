@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-sentinel"
+version = "0.1.0"
+description = "Offline scanner for MCP tool poisoning, shadowing, exfiltration and rug-pull attacks"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "secretJod" }]
+dependencies = []
+keywords = ["mcp", "llm", "security", "prompt-injection", "ai-agents"]
+
+[project.scripts]
+mcp-sentinel = "mcp_sentinel.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
