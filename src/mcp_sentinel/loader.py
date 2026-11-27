@@ -48,9 +48,14 @@ def _tool(item: Any, server: str, index: int) -> Tool:
     if not isinstance(item, dict) or not isinstance(item.get("name"), str):
         raise ManifestError(f"tool #{index} has no string 'name'")
     schema = item.get("inputSchema", item.get("input_schema", {}))
+    output = item.get("outputSchema", {})
+    annotations = item.get("annotations", {})
     return Tool(
         name=item["name"],
         description=item.get("description") or "",
         input_schema=schema if isinstance(schema, dict) else {},
         server=server,
+        title=item.get("title") if isinstance(item.get("title"), str) else "",
+        annotations=annotations if isinstance(annotations, dict) else {},
+        output_schema=output if isinstance(output, dict) else {},
     )

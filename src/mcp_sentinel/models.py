@@ -31,6 +31,9 @@ class Tool:
     description: str = ""
     input_schema: dict[str, Any] = field(default_factory=dict)
     server: str = ""
+    title: str = ""
+    annotations: dict[str, Any] = field(default_factory=dict)
+    output_schema: dict[str, Any] = field(default_factory=dict)
 
     @property
     def qualified_name(self) -> str:
@@ -43,9 +46,15 @@ class Tool:
         Tool poisoning hides in any of these, not only the top-level description.
         """
         out: list[tuple[str, str]] = [("name", self.name)]
+        if self.title:
+            out.append(("title", self.title))
         if self.description:
             out.append(("description", self.description))
         _walk_schema(self.input_schema, "inputSchema", out)
+        _walk_schema(self.output_schema, "outputSchema", out)
+        title = self.annotations.get("title")
+        if isinstance(title, str):
+            out.append(("annotations.title", title))
         return out
 
 
@@ -53,9 +62,16 @@ def _walk_schema(node: Any, path: str, out: list[tuple[str, str]]) -> None:
     if isinstance(node, dict):
         for key, value in node.items():
             child = f"{path}.{key}"
-            if isinstance(value, str) and key in {"description", "title", "default", "examples", "pattern"}:
+            if isinstance(value, str) and key in {
+                "description",
+                "title",
+                "default",
+                "examples",
+                "pattern",
+                "const",
+            }:
                 out.append((child, value))
-            elif key == "enum" and isinstance(value, list):
+            elif key in {"enum", "examples", "default"} and isinstance(value, list):
                 for i, item in enumerate(value):
                     if isinstance(item, str):
                         out.append((f"{child}[{i}]", item))

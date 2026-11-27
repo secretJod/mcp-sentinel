@@ -18,7 +18,14 @@ LOCK_VERSION = 1
 
 def tool_digest(tool: Tool) -> str:
     canonical = json.dumps(
-        {"name": tool.name, "description": tool.description, "inputSchema": tool.input_schema},
+        {
+            "name": tool.name,
+            "title": tool.title,
+            "description": tool.description,
+            "inputSchema": tool.input_schema,
+            "outputSchema": tool.output_schema,
+            "annotations": tool.annotations,
+        },
         sort_keys=True,
         separators=(",", ":"),
         ensure_ascii=False,
@@ -39,7 +46,11 @@ def write_lock(tools: list[Tool], path: str | Path) -> None:
 
 def read_lock(path: str | Path) -> dict:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
-    if data.get("version") != LOCK_VERSION or not isinstance(data.get("tools"), dict):
+    if (
+        not isinstance(data, dict)
+        or data.get("version") != LOCK_VERSION
+        or not isinstance(data.get("tools"), dict)
+    ):
         raise ValueError(f"{path}: not an mcp-sentinel lockfile (version {LOCK_VERSION})")
     return data
 

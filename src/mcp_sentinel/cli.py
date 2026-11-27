@@ -1,3 +1,5 @@
+"""Scan MCP tool definitions for poisoning, shadowing, exfiltration and rug pulls."""
+
 from __future__ import annotations
 
 import argparse
@@ -22,6 +24,13 @@ def _load(args: argparse.Namespace) -> list[Tool]:
     if not tools and not args.manifest and not getattr(args, "stdio", None):
         raise ManifestError("give at least one manifest file or --stdio COMMAND")
     return tools
+
+
+def _sources(args: argparse.Namespace) -> dict[str, str]:
+    """Map each server name (the manifest's file stem) to the file it came from, for SARIF locations."""
+    from pathlib import Path
+
+    return {Path(p).stem: p for p in args.manifest}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -73,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.format == "json":
         print(render_json(findings, len(tools)))
     elif args.format == "sarif":
-        print(render_sarif(findings, args.manifest[0] if args.manifest else "stdio"))
+        print(render_sarif(findings, _sources(args)))
     else:
         sys.stdout.write(render_text(findings, len(tools)))
     return 1 if any(f.severity >= fail_on for f in findings) else 0

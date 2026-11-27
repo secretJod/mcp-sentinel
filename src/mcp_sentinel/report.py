@@ -42,7 +42,7 @@ def render_json(findings: list[Finding], tool_count: int) -> str:
     )
 
 
-def render_sarif(findings: list[Finding], source: str) -> str:
+def render_sarif(findings: list[Finding], sources: dict[str, str] | str) -> str:
     rules: dict[str, dict] = {}
     results = []
     for f in findings:
@@ -52,7 +52,7 @@ def render_sarif(findings: list[Finding], source: str) -> str:
                 "ruleId": f.rule_id,
                 "level": _SARIF_LEVEL[f.severity],
                 "message": {"text": f"{f.tool} ({f.location}): {f.evidence}"},
-                "locations": [{"physicalLocation": {"artifactLocation": {"uri": source}}}],
+                "locations": [{"physicalLocation": {"artifactLocation": {"uri": _source_for(f, sources)}}}],
                 "properties": {"severity": f.severity.name.lower(), "tool": f.tool},
             }
         )
@@ -74,3 +74,10 @@ def render_sarif(findings: list[Finding], source: str) -> str:
         ],
     }
     return json.dumps(sarif, indent=2, ensure_ascii=True)
+
+
+def _source_for(finding: Finding, sources: dict[str, str] | str) -> str:
+    if isinstance(sources, str):
+        return sources
+    server = finding.tool.split("/", 1)[0] if "/" in finding.tool else ""
+    return sources.get(server) or next(iter(sources.values()), "stdio")
