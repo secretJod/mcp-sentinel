@@ -26,7 +26,7 @@ jobs:
           --format sarif --fail-on high > mcp-sentinel.sarif
       - name: Upload SARIF
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: mcp-sentinel.sarif
           category: mcp-sentinel

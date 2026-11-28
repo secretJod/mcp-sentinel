@@ -109,13 +109,13 @@ Findings hidden by `--min-severity` do not count toward `--fail-on`.
 
 ```yaml
 - run: uvx --from git+https://github.com/secretJod/mcp-sentinel mcp-sentinel scan mcp/tools.json --lock mcp/mcp-sentinel.lock --format sarif > mcp-sentinel.sarif
-- uses: github/codeql-action/upload-sarif@v3
+- uses: github/codeql-action/upload-sarif@v4
   if: always()
   with:
     sarif_file: mcp-sentinel.sarif
 ```
 
-A full workflow is in [`.github/workflows/example-scan.yml`](../.github/workflows/example-scan.yml).
+A full workflow is in [`examples/github-actions/mcp-sentinel-scan.yml`](../examples/github-actions/mcp-sentinel-scan.yml).
 Uploading SARIF needs `permissions: security-events: write`.
 
 ## Writing a custom rule
