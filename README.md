@@ -32,7 +32,7 @@ says clients must treat tool annotations from untrusted servers as untrusted.
 ## Quickstart
 
 ```sh
-uv tool install git+https://github.com/secretJod/mcp-sentinel   # or: pip install git+https://...
+pip install mcp-sentinel-scan        # or: uv tool install mcp-sentinel-scan
 mcp-sentinel scan tools.json            # a saved tools/list response
 mcp-sentinel scan --stdio "npx -y @modelcontextprotocol/server-everything"
 ```
