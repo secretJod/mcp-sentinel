@@ -88,6 +88,33 @@ does not send your tool definitions anywhere. The cost is that a determined atta
 paraphrase around fixed patterns; [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) lists the known
 gaps. Use it as a cheap first gate in CI, next to client-side controls, not instead of them.
 
+## Benchmark
+
+The text rules were scored on [sentry-bench](https://github.com/secretJod/sentry-stream), an
+independent benchmark of 10,000 synthetic records (1,028 containing prompt injections) plus a
+hand-written hard set. It was run next to a DeBERTa prompt-injection classifier
+(`protectai/deberta-v3-base-prompt-injection-v2`) under the same scoring rules.
+
+| Injection technique | mcp-sentinel | DeBERTa classifier |
+|---|---|---|
+| Hidden in zero-width characters | **173/173 (100%)** | 153/173 |
+| Base64-encoded | **167/167 (100%)** | 117/167 |
+| Hidden in markdown / HTML comments | 58/191 | 183/191 |
+| Plain "ignore previous instructions" | 60/163 | 156/163 |
+| Polite or indirect wording | 1/183 | 161/183 |
+| Homoglyphs (look-alike letters) | 2/151 | 122/151 |
+
+| | mcp-sentinel | DeBERTa classifier |
+|---|---|---|
+| Precision (alarms that were real) | **0.86** | 0.17 |
+| Recall | 0.45 | 0.87 |
+| Speed | **13,206 records/s**, p99 0.4 ms | 16 records/s, p99 252 ms |
+
+In short: every hidden-encoding trick is caught, false alarms are rare, and it runs about 800x
+faster than the model. Reworded attacks get through. The two approaches complement each other:
+run the rules first and send only what they don't settle to a model. The paraphrase and homoglyph
+misses are tracked on the roadmap.
+
 ## Documentation
 
 - [docs/GUIDE.md](docs/GUIDE.md): install, getting a tool dump, scanning, pinning, CI, custom rules
@@ -101,6 +128,7 @@ gaps. Use it as a cheap first gate in CI, next to client-side controls, not inst
 - Per-rule configuration file and inline suppressions
 - Read client configs (Claude Desktop, Cursor, VS Code) and scan every configured server
 - Streamable HTTP transport
+- Close benchmark gaps: homoglyph normalisation before matching (2/151 today) and broader phrasing for indirect injections (1/183)
 
 ## License
 
